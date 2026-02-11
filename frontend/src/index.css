@@ -1,0 +1,21 @@
+@import "tailwindcss";
+@theme {
+  /* Colors */
+  --color-paper: #F4F1EA;
+  --color-academia: #2C2420;
+  --color-academia-hover: #3E322C;
+  --color-primary: #3A4D39;
+  --color-primary-hover: #2C3A2B;
+  --color-accent: #B8860B;
+  --color-ink: #1A1A1A;
+  --color-stone: #595959;
+  --color-danger: #8B0000;
+  --color-success: #2E8B57;
+
+  /* Typography */
+  --font-serif: "Playfair Display", serif;
+  --font-sans: "Lato", sans-serif;
+
+  /* Textures */
+  --background-image-noise: url('/noise-texture.png');
+}
