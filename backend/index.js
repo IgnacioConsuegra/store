@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { connectDB } from "./lib/db.js";
-
+import productRoutes from "./routes/product.route.js";
 import authRoutes from "./routes/auth.route.js";
 
 dotenv.config();
@@ -26,6 +26,10 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 
+app.use("/api/auth", authRoutes);
+app.use("/api/products", productRoutes);
+
+// ... listen
 app.listen(PORT, () => {
   connectDB();
   console.log(`Server running on http://localhost:${PORT}`);
