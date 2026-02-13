@@ -1,6 +1,6 @@
 import Product from "../models/Product.js";
 import cloudinary from "../lib/cloudinary.js";
-
+import Category from "../models/Category.js";
 export const getAllProducts = async (req, res) => {
   try {
     const products = await Product.find({});
@@ -44,13 +44,20 @@ export const createProduct = async (req, res) => {
 
     //   imageUrls = uploadResponses.map(res => res.secure_url);
     // }
-
+    let categoryId = category;
+    if (!categoryId) {
+      let defaultCategory = await Category.findOne({ name: "All" });
+      if (!defaultCategory) {
+        defaultCategory = await Category.create({ name: "All" });
+      }
+      categoryId = defaultCategory._id;
+    }
     const product = await Product.create({
       name,
       description,
       price,
       images: imageUrls,
-      category,
+      category: categoryId,
       sizes,
     });
     res.status(201).json(product);
@@ -72,7 +79,6 @@ export const updateProduct = async (req, res) => {
     if (name) product.name = name;
     if (description) product.description = description;
     if (price) product.price = price;
-    if (category) product.category = category;
     if (sizes) product.sizes = sizes;
     if (images && images.length > 0) {
       const imagesPromises = images.map(async image => {
@@ -89,7 +95,15 @@ export const updateProduct = async (req, res) => {
       const updatedImages = await Promise.all(imagesPromises);
       product.images = updatedImages;
     }
-
+    let categoryId = category;
+    if (!categoryId) {
+      let defaultCategory = await Category.findOne({ name: "All" });
+      if (!defaultCategory) {
+        defaultCategory = await Category.create({ name: "All" });
+      }
+      categoryId = defaultCategory._id;
+    }
+    product.category = categoryId;
     const updatedProduct = await product.save();
 
     res.json(updatedProduct);

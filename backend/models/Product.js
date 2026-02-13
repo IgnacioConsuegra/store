@@ -33,6 +33,11 @@ const productSchema = new mongoose.Schema(
       L: { type: Number, default: 0 },
       XL: { type: Number, default: 0 },
     },
+    category: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Category",
+      required: true,
+    },
   },
   {
     timestamps: true,

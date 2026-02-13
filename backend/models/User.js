@@ -43,6 +43,17 @@ const userSchema = new mongoose.Schema(
         },
       },
     ],
+    address: {
+      street: String,
+      city: String,
+      state: String,
+      zipCode: String,
+      country: String,
+    },
+    phone: {
+      type: Number,
+      required: false,
+    },
     role: {
       type: String,
       enum: ["customer", "admin"],
