@@ -70,3 +70,31 @@ export const getProfile = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
+
+export const updateProfile = async (req, res) => {
+  try {
+    const { name, email, password, address } = req.body;
+    const user = req.user;
+    if (name) user.name = name;
+    if (email) user.email = email;
+
+    if (password) user.password = password;
+
+    if (address) {
+      user.address = { ...user.address, ...address };
+    }
+
+    const updatedUser = await user.save();
+
+    res.json({
+      _id: updatedUser._id,
+      name: updatedUser.name,
+      email: updatedUser.email,
+      role: updatedUser.role,
+      address: updatedUser.address,
+    });
+  } catch (error) {
+    console.log("Error in updateProfile controller", error.message);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};

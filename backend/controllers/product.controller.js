@@ -31,6 +31,7 @@ export const createProduct = async (req, res) => {
     const { name, description, price, images, category, sizes } = req.body;
 
     let imageUrls = images;
+
     // let imageUrls = [];
 
     // if (images && images.length > 0) {
