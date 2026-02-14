@@ -49,7 +49,10 @@ const userSchema = new mongoose.Schema(
       state: String,
       zipCode: String,
       country: String,
-      phone: String,
+    },
+    phone: {
+      type: String,
+      required: false,
     },
     role: {
       type: String,

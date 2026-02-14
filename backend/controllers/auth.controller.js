@@ -73,11 +73,11 @@ export const getProfile = async (req, res) => {
 
 export const updateProfile = async (req, res) => {
   try {
-    const { name, email, password, address } = req.body;
+    const { name, email, password, address, phone } = req.body;
     const user = req.user;
     if (name) user.name = name;
     if (email) user.email = email;
-
+    if (phone) user.phone = phone;
     if (password) user.password = password;
 
     if (address) {
@@ -92,6 +92,7 @@ export const updateProfile = async (req, res) => {
       email: updatedUser.email,
       role: updatedUser.role,
       address: updatedUser.address,
+      phone: updatedUser.phone,
     });
   } catch (error) {
     console.log("Error in updateProfile controller", error.message);
