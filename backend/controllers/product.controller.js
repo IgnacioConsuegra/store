@@ -1,6 +1,7 @@
 import Product from "../models/Product.js";
 import cloudinary from "../lib/cloudinary.js";
 import Category from "../models/Category.js";
+
 export const getAllProducts = async (req, res) => {
   try {
     const products = await Product.find({});
@@ -10,7 +11,6 @@ export const getAllProducts = async (req, res) => {
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };
-
 export const getFeaturedProducts = async (req, res) => {
   try {
     const featuredProducts = await Product.find({ isFeatured: true }).lean();
@@ -188,5 +188,131 @@ export const toggleFeaturedProduct = async (req, res) => {
   } catch (error) {
     console.log("Error in toggleFeaturedProduct controller", error.message);
     res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+export const getProductById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const product = await Product.findById(id).populate("category");
+
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    res.json(product);
+  } catch (error) {
+    console.log("Error in getProductById controller", error.message);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+//Property functions
+export const addVariantToProduct = async (req, res) => {
+  const { parentPath, nodeData, id } = req.body;
+
+  try {
+    const product = await Product.findById(id);
+    if (!product) return res.status(404).json({ msg: "Product not found" });
+
+    const path = Array.isArray(parentPath) ? parentPath : ["All"];
+
+    try {
+      const added = product.addVariant(path, nodeData);
+      if (!added) {
+        return res
+          .status(400)
+          .json({ msg: "Not valid route or parent not found" });
+      }
+    } catch (err) {
+      return res.status(400).json({ msg: err.message });
+    }
+
+    await product.save();
+
+    return res.status(200).json({
+      msg: "Variant added",
+      tree: product.properties,
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ msg: "Server error", error: error.message });
+  }
+};
+export const getProductVariants = async (req, res) => {
+  const { id, node } = req.body;
+  try {
+    const product = await Product.findById(id);
+    if (!product) return res.status(404).json({ msg: "Product not found" });
+
+    const variants = product.getVariants(node);
+
+    if (variants === null) {
+      return res
+        .status(404)
+        .json({ msg: `Property: "${node}" does not exists in this product` });
+    }
+
+    return res.status(200).json(variants);
+  } catch (error) {
+    return res.status(500).json({ msg: error.message });
+  }
+};
+export const deleteProductVariant = async (req, res) => {
+  const { parentPath, id } = req.body;
+
+  try {
+    const product = await Product.findById(id);
+    if (!product) return res.status(404).json({ msg: "Product not found" });
+
+    try {
+      const deleted = product.deleteVariant(parentPath);
+
+      if (!deleted) {
+        return res.status(400).json({
+          msg: `Path "${parentPath}" not found or could not be deleted`,
+        });
+      }
+
+      await product.save();
+
+      return res.status(200).json({
+        msg: `Variant deleted correctly`,
+        remainingTree: product.properties,
+      });
+    } catch (err) {
+      return res.status(400).json({ msg: err.message });
+    }
+  } catch (error) {
+    return res.status(500).json({ msg: "server error" });
+  }
+};
+export const updateProductVariant = async (req, res) => {
+  const { parentPath, updateData, id } = req.body;
+
+  try {
+    const product = await Product.findById(id);
+    if (!product) return res.status(404).json({ msg: "Product not found" });
+
+    try {
+      const updated = product.updateVariant(parentPath, updateData);
+
+      if (!updated) {
+        return res.status(404).json({ msg: "Variant path not found" });
+      }
+
+      await product.save();
+
+      return res.status(200).json({
+        msg: "Variant updated correctly",
+        tree: product.properties,
+      });
+    } catch (err) {
+      return res.status(400).json({ msg: err.message });
+    }
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ msg: "Server error" });
   }
 };

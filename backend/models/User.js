@@ -29,6 +29,9 @@ const userSchema = new mongoose.Schema(
           type: mongoose.Schema.Types.ObjectId,
           ref: "Product",
         },
+        properties: {
+          type: {},
+        },
         size: {
           type: String,
           required: true,
@@ -40,6 +43,16 @@ const userSchema = new mongoose.Schema(
         price: {
           type: Number,
           required: true,
+        },
+        color: {
+          type: String,
+          required: true,
+          default: "default",
+        },
+        material: {
+          type: String,
+          required: true,
+          default: "default",
         },
       },
     ],

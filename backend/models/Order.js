@@ -28,6 +28,16 @@ const orderSchema = new mongoose.Schema(
           type: String,
           required: true,
         },
+        color: {
+          type: String,
+          required: true,
+          default: "default",
+        },
+        material: {
+          type: String,
+          required: true,
+          default: "default",
+        },
       },
     ],
     totalAmount: {
